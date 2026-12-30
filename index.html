@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סדנאות AI עם חגי</title>
+<meta name="description" content="סדנאות AI מעשיות לצוותים בארגונים, על המשימות האמיתיות של הצוות.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+  /* Whiteboard look: white board, dark ink, one marker colour per workshop */
+  :root {
+    --board: #ffffff;
+    --tray: #eef1f4;
+    --ink: #17202e;
+    --muted: #536072;
+    --line: #cfd6de;
+    --blue: #1747c9;
+    --red: #c22f2b;
+    --green: #14784a;
+    --display: "Secular One", "Arial Hebrew", Arial, sans-serif;
+    --body: "Assistant", "Arial Hebrew", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--board); color: var(--ink); font: 400 1.125rem/1.6 var(--body); }
+  .wrap { max-width: 68rem; margin-inline: auto; padding-inline: 1.25rem; }
+  h1, h2, h3, p { margin: 0; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.2; text-wrap: balance; }
+  h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+
+  header { padding-block: 1.5rem clamp(3rem, 8vw, 6rem); }
+  .brand { font-weight: 700; }
+  h1 { font-size: clamp(2.3rem, 7vw, 4.25rem); line-height: 1.1; max-width: 17ch; margin-top: clamp(2.5rem, 8vw, 5rem); }
+  .underlined { background: linear-gradient(var(--blue), var(--blue)) 0 100% / 100% .09em no-repeat; }
+  .lead { max-width: 36rem; margin-top: 1.5rem; font-size: 1.25rem; color: var(--muted); }
+  .button { display: inline-block; margin-top: 2rem; padding: .8rem 1.6rem; border-radius: 6px; background: var(--blue); color: #fff; font-weight: 700; text-decoration: none; }
+  .button:hover { background: #10358f; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  section { padding-block: clamp(2.75rem, 7vw, 4.5rem); }
+  #services { background: var(--tray); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
+  .card { --marker: var(--blue); display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; background: var(--board); border: 1px solid var(--line); border-radius: 6px; }
+  .card:nth-child(2) { --marker: var(--red); }
+  .card:nth-child(3) { --marker: var(--green); }
+  .card h3 { font-size: 1.45rem; color: var(--marker); }
+  .length { color: var(--muted); font-weight: 600; }
+  .price { margin-top: auto; padding-top: 1rem; font: 400 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
+  .price small { font: 400 1rem var(--body); color: var(--muted); }
+
+  .pending { margin-top: 1rem; max-width: 36rem; color: var(--muted); }
+  #live { border-top: 1px solid var(--line); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<!-- 1. Header and value proposition -->
+<header>
+  <div class="wrap">
+    <p class="brand">סדנאות AI עם חגי</p>
+    <h1>הצוות שלכם יוצא מהסדנה <span class="underlined">עם AI שעובד</span></h1>
+    <p class="lead">סדנאות מעשיות לארגונים. מתרגלים על המשימות האמיתיות של הצוות, ולא על דוגמאות ממצגת.</p>
+    <a class="button" href="#contact">להזמנת סדנה</a>
+  </div>
+</header>
+
+<main>
+  <!-- 2. Three workshop cards -->
+  <section id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <h2 id="services-title">שלוש סדנאות לצוותים</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>יסודות AI לעבודה</h3>
+          <p class="length">3 שעות, לכל עובד</p>
+          <p>איך מנסחים בקשה טובה, איך בודקים את התשובה, ואיזה מידע לא מכניסים לכלי AI.</p>
+          <p class="price"><bdi dir="ltr">$600</bdi> <small>לקבוצה</small></p>
+        </article>
+        <article class="card">
+          <h3>אוטומציה למשימות חוזרות</h3>
+          <p class="length">יום מלא, לצוותי תפעול ומטה</p>
+          <p>בוחרים משימה אחת שחוזרת כל שבוע ובונים לה יחד תהליך אוטומטי.</p>
+          <p class="price"><bdi dir="ltr">$1,100</bdi> <small>לקבוצה</small></p>
+        </article>
+        <article class="card">
+          <h3>פיתוח עם סוכני קוד</h3>
+          <p class="length">יומיים, לצוותי פיתוח ובדיקות</p>
+          <p>כותבים, בודקים ומתקנים קוד עם סוכן, ושומרים על בקרה אנושית לפני כל מיזוג.</p>
+          <p class="price"><bdi dir="ltr">$1,900</bdi> <small>לקבוצה</small></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Contact form: fields and localStorage are added in step 2 -->
+  <section id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <h2 id="contact-title">הזמנת סדנה לארגון</h2>
+      <p class="pending">טופס הפנייה יופיע כאן בקרוב.</p>
+    </div>
+  </section>
+
+  <!-- 4. Live data: fetch is added in step 3 -->
+  <section id="live" aria-labelledby="live-title">
+    <div class="wrap">
+      <h2 id="live-title">המחיר בשקלים, לפי שער עדכני</h2>
+      <p class="pending">שער הדולר יופיע כאן בקרוב.</p>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>
