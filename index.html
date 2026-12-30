@@ -51,6 +51,30 @@
   .price { margin-top: auto; padding-top: 1rem; font: 400 2rem/1 var(--display); font-variant-numeric: tabular-nums; }
   .price small { font: 400 1rem var(--body); color: var(--muted); }
 
+  .note { margin-top: .75rem; max-width: 36rem; color: var(--muted); }
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 2.5rem; align-items: start; margin-top: 2rem; }
+  form { display: grid; gap: 1.25rem; }
+  label { display: block; margin-bottom: .35rem; font-weight: 600; }
+  input, textarea { width: 100%; padding: .7rem .8rem; border: 1px solid #7a8696; border-radius: 6px; background: var(--board); color: inherit; font: inherit; }
+  textarea { min-height: 7rem; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  [aria-invalid="true"] { border-color: var(--red); }
+  .error { color: var(--red); font-weight: 600; }
+  .error:empty, .status:empty { display: none; }
+  .status { font-weight: 600; }
+  button { font: inherit; cursor: pointer; }
+  form .button { justify-self: start; margin-top: 0; border: 0; }
+  .list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+  .list-head h3 { font-size: 1.45rem; }
+  .clear { padding: .4rem .9rem; border: 1px solid var(--red); border-radius: 6px; background: none; color: var(--red); font-weight: 600; }
+  .clear:hover { background: var(--red); color: #fff; }
+  [hidden] { display: none !important; }
+  #requests { list-style: none; margin: 1rem 0 0; padding: 0; }
+  #requests li { padding-block: 1rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  #requests .who { font-weight: 700; }
+  #requests .meta { color: var(--muted); font-size: 1rem; }
+  #requests .details { white-space: pre-wrap; }
+
   .pending { margin-top: 1rem; max-width: 36rem; color: var(--muted); }
   #live { border-top: 1px solid var(--line); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -96,11 +120,40 @@
     </div>
   </section>
 
-  <!-- 3. Contact form: fields and localStorage are added in step 2 -->
+  <!-- 3. Contact form, saved in this browser's localStorage -->
   <section id="contact" aria-labelledby="contact-title">
     <div class="wrap">
       <h2 id="contact-title">הזמנת סדנה לארגון</h2>
-      <p class="pending">טופס הפנייה יופיע כאן בקרוב.</p>
+      <p class="note">זהו דף הדגמה: הפנייה נשמרת רק בדפדפן שלך ואינה נשלחת אלינו.</p>
+      <div class="contact-grid">
+        <form id="contact-form" novalidate>
+          <div>
+            <label for="name">שם מלא</label>
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="80" required aria-describedby="name-error">
+            <p class="error" id="name-error"></p>
+          </div>
+          <div>
+            <label for="email">אימייל</label>
+            <input id="email" name="email" type="email" dir="ltr" autocomplete="email" maxlength="120" required aria-describedby="email-error">
+            <p class="error" id="email-error"></p>
+          </div>
+          <div>
+            <label for="details">פירוט קצר</label>
+            <textarea id="details" name="details" maxlength="600" required aria-describedby="details-error"></textarea>
+            <p class="error" id="details-error"></p>
+          </div>
+          <button class="button" type="submit">שמירת הפנייה</button>
+          <p class="status" id="form-status" role="status"></p>
+        </form>
+        <div>
+          <div class="list-head">
+            <h3>הפניות שנשמרו (<span id="count">0</span>)</h3>
+            <button class="clear" id="clear" type="button" hidden>ניקוי הרשימה</button>
+          </div>
+          <p class="note" id="empty">עדיין אין פניות. פנייה שתישמר תופיע כאן.</p>
+          <ul id="requests"></ul>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -112,6 +165,90 @@
     </div>
   </section>
 </main>
+
+<script>
+  (function () {
+    const KEY = 'workshopRequests';
+    const form = document.getElementById('contact-form');
+    const list = document.getElementById('requests');
+    const status = document.getElementById('form-status');
+    const clearButton = document.getElementById('clear');
+
+    function load() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        return Array.isArray(saved) ? saved.filter(item => item && typeof item === 'object') : [];
+      } catch {
+        return []; // storage blocked, or the saved value is not valid JSON
+      }
+    }
+
+    function line(className, text) {
+      const p = document.createElement('p');
+      p.className = className;
+      p.textContent = text; // textContent, so typed HTML is shown as text and never runs
+      return p;
+    }
+
+    function render() {
+      const items = load();
+      list.replaceChildren(...items.map(item => {
+        const li = document.createElement('li');
+        const email = document.createElement('bdi');
+        email.textContent = item.email;
+        const meta = line('meta', '');
+        meta.append(email, ' · ' + new Date(item.savedAt).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }));
+        li.append(line('who', item.name), meta, line('details', item.details));
+        return li;
+      }));
+      document.getElementById('count').textContent = items.length;
+      document.getElementById('empty').hidden = items.length > 0;
+      clearButton.hidden = items.length === 0;
+    }
+
+    function check(field) {
+      const value = field.value.trim();
+      let message = '';
+      if (!value) message = 'צריך למלא את השדה הזה.';
+      else if (field.type === 'email' && !field.validity.valid) message = 'כתובת האימייל לא תקינה. לדוגמה: name@example.com';
+      document.getElementById(field.id + '-error').textContent = message;
+      field.setAttribute('aria-invalid', String(Boolean(message)));
+      return !message;
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault(); // without this the page reloads before saving
+      status.textContent = '';
+      const fields = [form.elements.name, form.elements.email, form.elements.details];
+      const invalid = fields.filter(field => !check(field));
+      if (invalid.length) { invalid[0].focus(); return; }
+
+      const [name, email, details] = fields.map(field => field.value.trim());
+      try {
+        localStorage.setItem(KEY, JSON.stringify([{ name, email, details, savedAt: new Date().toISOString() }, ...load()]));
+      } catch {
+        status.textContent = 'הפנייה לא נשמרה, כי הדפדפן חוסם שמירה מקומית.';
+        return;
+      }
+      form.reset();
+      render();
+      status.textContent = 'הפנייה נשמרה בדפדפן הזה.';
+    });
+
+    form.addEventListener('input', event => {
+      if (event.target.getAttribute('aria-invalid') === 'true') check(event.target);
+    });
+
+    clearButton.addEventListener('click', () => {
+      try { localStorage.removeItem(KEY); } catch { /* storage blocked: nothing to clear */ }
+      render();
+      status.textContent = 'הרשימה נוקתה.';
+      form.elements.name.focus();
+    });
+
+    render();
+  })();
+</script>
 
 </body>
 </html>
