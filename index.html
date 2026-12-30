@@ -75,7 +75,15 @@
   #requests .meta { color: var(--muted); font-size: 1rem; }
   #requests .details { white-space: pre-wrap; }
 
-  .pending { margin-top: 1rem; max-width: 36rem; color: var(--muted); }
+  .live-state { margin-top: 1.5rem; }
+  #rate-value { font: 400 clamp(2rem, 6vw, 3rem)/1.2 var(--display); }
+  #converted { list-style: none; max-width: 36rem; margin: 1.25rem 0 0; padding: 0; }
+  #converted li { display: flex; justify-content: space-between; gap: 1rem; padding-block: .7rem; border-top: 1px solid var(--line); }
+  #converted bdi { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #live .button { border: 0; margin-top: 1.5rem; }
+  .button:disabled { background: var(--muted); cursor: wait; }
+  .source { margin-top: 1rem; font-size: 1rem; color: var(--muted); }
+  .source a { color: inherit; }
   #live { border-top: 1px solid var(--line); }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -102,19 +110,19 @@
           <h3>יסודות AI לעבודה</h3>
           <p class="length">3 שעות, לכל עובד</p>
           <p>איך מנסחים בקשה טובה, איך בודקים את התשובה, ואיזה מידע לא מכניסים לכלי AI.</p>
-          <p class="price"><bdi dir="ltr">$600</bdi> <small>לקבוצה</small></p>
+          <p class="price" data-usd="600"><bdi dir="ltr">$600</bdi> <small>לקבוצה</small></p>
         </article>
         <article class="card">
           <h3>אוטומציה למשימות חוזרות</h3>
           <p class="length">יום מלא, לצוותי תפעול ומטה</p>
           <p>בוחרים משימה אחת שחוזרת כל שבוע ובונים לה יחד תהליך אוטומטי.</p>
-          <p class="price"><bdi dir="ltr">$1,100</bdi> <small>לקבוצה</small></p>
+          <p class="price" data-usd="1100"><bdi dir="ltr">$1,100</bdi> <small>לקבוצה</small></p>
         </article>
         <article class="card">
           <h3>פיתוח עם סוכני קוד</h3>
           <p class="length">יומיים, לצוותי פיתוח ובדיקות</p>
           <p>כותבים, בודקים ומתקנים קוד עם סוכן, ושומרים על בקרה אנושית לפני כל מיזוג.</p>
-          <p class="price"><bdi dir="ltr">$1,900</bdi> <small>לקבוצה</small></p>
+          <p class="price" data-usd="1900"><bdi dir="ltr">$1,900</bdi> <small>לקבוצה</small></p>
         </article>
       </div>
     </div>
@@ -157,11 +165,21 @@
     </div>
   </section>
 
-  <!-- 4. Live data: fetch is added in step 3 -->
+  <!-- 4. Live USD to ILS rate from a public API, no key needed -->
   <section id="live" aria-labelledby="live-title">
     <div class="wrap">
       <h2 id="live-title">המחיר בשקלים, לפי שער עדכני</h2>
-      <p class="pending">שער הדולר יופיע כאן בקרוב.</p>
+      <div aria-live="polite">
+        <p class="live-state" id="rate-loading">טוען את שער הדולר…</p>
+        <p class="live-state error" id="rate-error" hidden></p>
+        <div class="live-state" id="rate-result" hidden>
+          <p id="rate-value"></p>
+          <ul id="converted"></ul>
+          <p class="note" id="rate-date"></p>
+        </div>
+      </div>
+      <button class="button" id="refresh-rate" type="button">רענון השער</button>
+      <p class="source">מקור השער: <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a></p>
     </div>
   </section>
 </main>
@@ -247,6 +265,59 @@
     });
 
     render();
+  })();
+
+  (function () {
+    const RATE_URL = 'https://open.er-api.com/v6/latest/USD';
+    const button = document.getElementById('refresh-rate');
+    const shekels = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
+
+    // Exactly one of the three states is visible: loading, error or result
+    function show(state) {
+      for (const name of ['loading', 'error', 'result']) {
+        document.getElementById('rate-' + name).hidden = name !== state;
+      }
+      button.disabled = state === 'loading';
+    }
+
+    function fail(message) {
+      document.getElementById('rate-error').textContent = message;
+      show('error');
+    }
+
+    async function loadRate() {
+      show('loading');
+      try {
+        const response = await fetch(RATE_URL, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+        if (response.status === 429) return fail('היו יותר מדי בקשות לשער. אפשר לנסות שוב בעוד כ־20 דקות.');
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        const rate = data.rates?.ILS;
+        if (data.result !== 'success' || !(rate > 0)) throw new Error('No ILS rate in the response');
+
+        const value = document.createElement('bdi');
+        value.dir = 'ltr';
+        value.textContent = '$1 = ₪' + rate.toFixed(3);
+        document.getElementById('rate-value').replaceChildren(value);
+
+        // Prices come from the cards, so a price is changed in one place only
+        document.getElementById('converted').replaceChildren(...[...document.querySelectorAll('.card')].map(card => {
+          const li = document.createElement('li');
+          const price = document.createElement('bdi');
+          price.textContent = shekels.format(card.querySelector('.price').dataset.usd * rate);
+          li.append(card.querySelector('h3').textContent, price);
+          return li;
+        }));
+        document.getElementById('rate-date').textContent = 'השער מתעדכן פעם ביום. עדכון אחרון: ' +
+          new Date(data.time_last_update_unix * 1000).toLocaleDateString('he-IL') + '.';
+        show('result');
+      } catch {
+        fail('לא הצלחנו לטעון את השער. כדאי לבדוק את החיבור לאינטרנט וללחוץ על רענון השער.');
+      }
+    }
+
+    button.addEventListener('click', loadRate);
+    loadRate();
   })();
 </script>
 
