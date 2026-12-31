@@ -43,10 +43,10 @@
   .brand { font-weight: 700; }
   h1 { font-size: clamp(2.3rem, 7vw, 4.25rem); line-height: 1.1; max-width: 17ch; }
   .hero { display: grid; gap: 1.75rem; margin-top: 1.25rem; }
-  .hero-video { position: relative; width: min(100%, 17rem); }
-  .hero-video video { display: block; width: 100%; height: auto; border-radius: 6px; background: var(--ink); }
-  .hero-video button { position: absolute; inset-block-end: .5rem; inset-inline-start: .5rem; padding: .2rem .7rem; border: 0; border-radius: 6px; background: rgb(23 32 46 / .85); color: #fff; font-size: 1rem; }
-  .hero-video button:focus-visible { outline-color: #fff; }
+  .hero-video { width: min(100%, 17rem); }
+  .hero-video video { display: block; width: 100%; height: auto; }
+  .hero-video button { display: block; margin: .25rem auto 0; padding: .2rem .7rem; border: 0; background: none; color: var(--muted); font-size: 1rem; text-decoration: underline; }
+  .hero-video button:hover { color: var(--ink); }
   @media (min-width: 52rem) {
     .hero { grid-template-columns: 1.35fr 1fr; align-items: center; gap: 3rem; margin-top: 2.5rem; }
     .hero-video { order: 2; width: 100%; }
@@ -116,8 +116,8 @@
     <div class="hero">
       <div class="hero-video">
         <!-- Muted and playsinline are required for autoplay on phones -->
-        <video id="wave" src="assets/wave-loop.mp4" poster="assets/wave-poster.jpg" width="768" height="768" autoplay muted loop playsinline aria-label="אנימציה: גבר מחייך עם אוזניות מנופף לשלום, ולצידו רובוט קטן"></video>
-        <button id="wave-toggle" type="button">עצירת האנימציה</button>
+        <video id="wave" src="assets/waving.mp4" poster="assets/waving-poster.jpg" width="640" height="640" autoplay muted playsinline aria-label="אנימציה: דמות מצוירת עם אוזניות מנופפת לשלום ומרימה אגודל, ולצידה רובוט קטן"></video>
+        <button id="wave-replay" type="button">הפעלה חוזרת</button>
       </div>
       <div>
         <h1>הצוות שלכם יוצא מהסדנה <span class="underlined">עם AI שעובד</span></h1>
@@ -218,15 +218,14 @@
 
 <script>
   (function () {
+    // Plays once on load and rests on its last frame; the button plays it again
     const video = document.getElementById('wave');
-    const toggle = document.getElementById('wave-toggle');
-    const label = () => { toggle.textContent = video.paused ? 'הפעלת האנימציה' : 'עצירת האנימציה'; };
-    video.addEventListener('play', label);
-    video.addEventListener('pause', label);
-    toggle.addEventListener('click', () => { video.paused ? video.play().catch(label) : video.pause(); });
+    document.getElementById('wave-replay').addEventListener('click', () => {
+      video.currentTime = 0;
+      video.play().catch(() => { /* playback blocked: the still image stays */ });
+    });
     // Respect visitors who asked their device for less motion
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { video.autoplay = false; video.pause(); }
-    label();
   })();
 
   (function () {
