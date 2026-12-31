@@ -59,6 +59,8 @@
 
   section { padding-block: clamp(2.75rem, 7vw, 4.5rem); }
   #services { background: var(--tray); }
+  .host { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; font-weight: 600; }
+  .host img { border-radius: 50%; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
   .card { --marker: var(--blue); display: flex; flex-direction: column; gap: .75rem; padding: 1.5rem; background: var(--board); border: 1px solid var(--line); border-radius: 6px; }
   .card:nth-child(2) { --marker: var(--red); }
@@ -131,6 +133,10 @@
   <section id="services" aria-labelledby="services-title">
     <div class="wrap">
       <h2 id="services-title">שלוש סדנאות לצוותים</h2>
+      <div class="host">
+        <img src="assets/profile.jpg" width="80" height="80" alt="תמונת הפרופיל של חגי">
+        <p>כל הסדנאות בהנחיית חגי.</p>
+      </div>
       <div class="cards">
         <article class="card">
           <h3>יסודות AI לעבודה</h3>
